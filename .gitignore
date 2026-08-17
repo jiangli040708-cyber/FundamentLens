@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+data/*.txt
+data/*.md
+!data/README.md
+!data/sample_10k_apple.txt
+
+# 建好的向量索引（能从财报重新生成，别上传）
+data/index.index
+data/index.chunks

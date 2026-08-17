@@ -1,0 +1,11 @@
+# ---- 核心依赖（跑通 P1 冒烟测试只需要这三个）----
+numpy
+faiss-cpu
+pyyaml
+
+# ---- 可选（接真实能力时再装，按周解锁）----
+# openai                 # W1/W2：真 embedding + 真生成
+# rank-bm25              # W3：BM25 词法检索（hybrid）
+# sentence-transformers  # W3+：本地 dense embedding
+# edgartools             # 下载 SEC EDGAR 财报
+# python-dotenv          # 从 .env 读 OPENAI_API_KEY

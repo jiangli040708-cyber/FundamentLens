@@ -1,0 +1,50 @@
+# FundamentLens P1 管线配置。
+# 每个 stage 的 "type" 对应 config.py 里 REGISTRY 的一个类名；
+# 换实现 = 改这里的 type + params，其余代码一行不用动。
+
+top_k: 4
+
+stages:
+  loader:
+    type: LocalTextLoader
+    params:
+      data_dir: data
+
+  chunker:
+    type: FixedSizeChunker
+    params:
+      chunk_size: 1200
+      overlap: 200
+
+  # 想接真 embedding 时：
+  #   type: OpenAIEmbedder
+  #   params: { model: text-embedding-3-small }
+  # （并 export OPENAI_API_KEY=...）
+  embedder:
+    type: OpenAIEmbedder
+    params:
+      model: BAAI/bge-m3
+      base_url: https://api.siliconflow.cn/v1
+      api_key_env: SILICONFLOW_API_KEY
+      dim: 1024
+
+  store:
+    type: FaissStore
+
+  retriever:
+    type: HybridRetriever
+    params:
+      alpha: 0.5
+
+  reranker:
+    type: PassthroughReranker
+
+  # 想接真 LLM 时：
+  #   type: OpenAIGenerator
+  #   params: { model: gpt-4o-mini }
+  generator:
+    type: OpenAIGenerator
+    params:
+      model: deepseek-chat
+      base_url: https://api.deepseek.com
+      api_key_env: DEEPSEEK_API_KEY
