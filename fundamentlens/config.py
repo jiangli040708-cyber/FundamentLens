@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-from .stages import loader, chunker, embedder, store, retriever, reranker, generator
+from .stages import loader, chunker, embedder, store, retriever, reranker, generator, judge
 
 REGISTRY = {
     "LocalTextLoader": loader.LocalTextLoader,
@@ -22,6 +22,8 @@ REGISTRY = {
     "PassthroughReranker": reranker.PassthroughReranker,
     "MockGenerator": generator.MockGenerator,
     "OpenAIGenerator": generator.OpenAIGenerator,
+    "NumberMatchJudge": judge.NumberMatchJudge,
+    "LLMJudge": judge.LLMJudge,
 }
 
 

@@ -68,3 +68,11 @@ class Generator(ABC):
     @abstractmethod
     def generate(self, query: str, chunks: List[Chunk]) -> str:
         ...
+
+
+class Judge(ABC):
+    """Grade an answer: given the question, the gold facts, and the student's
+    answer, return whether it's correct plus a one-line reason."""
+    @abstractmethod
+    def judge(self, question: str, gold_facts: List[str], answer: str) -> dict:
+        ...

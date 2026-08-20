@@ -19,13 +19,14 @@ class DenseRetriever(Retriever):
 
 
 class HybridRetriever(Retriever):
-    """(W3, TODO) Blend BM25 (lexical) + dense (semantic) into one ranked list."""
+    """Blend BM25 (lexical) + dense (semantic) into one ranked list."""
     def __init__(self, alpha: float = 0.5):
         self.alpha = alpha
         self.embedder = None
         self.store = None
         self._bm25 = None
         self._chunks = []
+        self._idx = {}   # chunk.key -> 下标，O(1) 查下标（避免每次 list.index 全表扫）
 
     def attach(self, embedder, store, chunks=None):
         self.embedder = embedder
@@ -35,11 +36,12 @@ class HybridRetriever(Retriever):
         if chunks:
             from rank_bm25 import BM25Okapi
             self._chunks = chunks
+            self._idx = {c.key: i for i, c in enumerate(chunks)}   # 预建下标表
             self._bm25 = BM25Okapi([c.text.lower().split() for c in chunks])
 
     def retrieve(self, query: str, top_k: int) -> List[SearchResult]:
         alpha = self.alpha  # 向量检索权重，可做成类成员变量
-        
+
         # 1.问向量
         qv = self.embedder.embed([query])[0]
 
@@ -60,7 +62,7 @@ class HybridRetriever(Retriever):
             chunk = res.chunk
             candidate_chunks.append(chunk)
             vec_raw_scores.append(res.score)
-            idx = self._chunks.index(chunk)
+            idx = self._idx[chunk.key]   # O(1)：用预建的下标表，替代 list.index 全表扫
             bm25_raw_scores.append(bm25_scores_all[idx])
 
         # 4.归一化函数，做除零保护，缩放到0~1
@@ -80,7 +82,7 @@ class HybridRetriever(Retriever):
             final_score = alpha * vec_norm[i] + (1 - alpha) * bm25_norm[i]
             hybrid_items.append((chunk, final_score))
 
-        #6.按final降序，取top_k，组装SearchResult返回
+        # 6.按final降序，取top_k，组装SearchResult返回
         hybrid_items.sort(key=lambda x: x[1], reverse=True)
         take = hybrid_items[:top_k]
         return [SearchResult(chunk=c, score=s) for c, s in take]

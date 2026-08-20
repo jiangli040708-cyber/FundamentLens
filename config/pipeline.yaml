@@ -2,7 +2,21 @@
 # 每个 stage 的 "type" 对应 config.py 里 REGISTRY 的一个类名；
 # 换实现 = 改这里的 type + params，其余代码一行不用动。
 
-top_k: 4
+top_k: 8
+
+# 「老师」出题模型：跟 stages.generator（学生）分开，以后出题可换更强的模型
+question_generator:
+  model: deepseek-chat
+  base_url: https://api.deepseek.com
+  api_key_env: DEEPSEEK_API_KEY
+
+# 「裁判」判分模型：跟老师(question_generator)、学生(stages.generator)分开，三个角色互不影响
+judge:
+  type: LLMJudge
+  params:
+    model: deepseek-chat
+    base_url: https://api.deepseek.com
+    api_key_env: DEEPSEEK_API_KEY
 
 stages:
   loader:
